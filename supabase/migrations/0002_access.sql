@@ -280,8 +280,13 @@ create trigger fillups_keep_deleted before update on public.fillups
 -- Policies
 --
 -- Deleting from the app is an UPDATE that sets "deletedAt". That is why the delete rule sits in the
--- `with check` of the update policies as well as in the delete ones. Taking the mark off is up to
--- `keep_deleted`, because a `with check` only sees the row as it will be.
+-- `with check` of the update policies. Taking the mark off is up to `keep_deleted`, because a
+-- `with check` only sees the row as it will be.
+--
+-- A real DELETE is not granted at all (0001). The app never sends one, and it would be a delete with
+-- no mark: the other phones never hear, and a station deleted that way leaves everyone's fill-ups
+-- without it and with their dates as they were. A phone that still has it and corrects one of those
+-- fill-ups is then refused, and the rest of its upload with it.
 -- ---------------------------------------------------------------------------------------
 
 -- The owner's part is not redundant: an upsert also has to pass this policy with the new row, before
@@ -296,8 +301,6 @@ create policy vehicles_update on public.vehicles
 		(select public.is_member(id))
 		and ("deletedAt" is null or (select auth.uid()) = "userId")
 	);
-create policy vehicles_delete on public.vehicles
-	for delete using ((select auth.uid()) = "userId");
 
 create policy fillups_select on public.fillups
 	for select using ((select public.is_member("vehicleId")));
@@ -317,11 +320,6 @@ create policy fillups_update on public.fillups
 		)
 		and ("stationId" is null or (select public.can_use_station("stationId", "vehicleId")))
 	);
-create policy fillups_delete on public.fillups
-	for delete using (
-		(select public.is_member("vehicleId"))
-		and ((select auth.uid()) = "userId" or (select public.is_owner("vehicleId")))
-	);
 
 -- Your stations, plus the ones a shared car has used. Not the whole list: sharing one car must not
 -- tell where the others fill up the rest of the time.
@@ -339,8 +337,6 @@ create policy stations_update on public.stations
 		(select auth.uid()) = "userId"
 		or ("deletedAt" is null and (select public.is_station_of_my_cars(id)))
 	);
-create policy stations_delete on public.stations
-	for delete using ((select auth.uid()) = "userId");
 
 create policy vehicle_members_select on public.vehicle_members
 	for select using ((select public.is_member("vehicleId")));

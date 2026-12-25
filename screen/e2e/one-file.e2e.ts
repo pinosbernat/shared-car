@@ -35,6 +35,8 @@ async function framed(page: Page, scripts: string) {
 test('the one-file version runs in a frame with no permissions and no network', async ({
 	page,
 }) => {
+	// The first answer may take a minute on a slow runner, and the whole test has to fit it.
+	test.setTimeout(120_000);
 	const { frame, asked } = await framed(page, `'unsafe-inline' 'wasm-unsafe-eval'`);
 	await expect(frame.locator('.word')).toHaveText('Refused', { timeout: 60_000 });
 	await expect(frame.locator('.panel.ana .log li')).toHaveCount(5);

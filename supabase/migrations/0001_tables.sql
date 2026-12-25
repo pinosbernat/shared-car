@@ -86,8 +86,9 @@ alter table public.vehicle_invites enable row level security;
 -- Without an account the app never touches the server.
 revoke all on public.vehicles, public.stations, public.fillups,
 	public.vehicle_members, public.vehicle_invites from anon, authenticated;
-grant select, insert, update, delete on public.vehicles, public.stations, public.fillups
-	to authenticated;
+-- No DELETE on these three: the app deletes by setting "deletedAt" (0002), and a real one takes the
+-- row away without telling the other phones.
+grant select, insert, update on public.vehicles, public.stations, public.fillups to authenticated;
 grant select, insert, delete on public.vehicle_invites to authenticated;
 -- People get in through accept_invite, never by writing here.
 grant select, delete on public.vehicle_members to authenticated;

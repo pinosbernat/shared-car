@@ -124,16 +124,17 @@ test('whatever somebody writes gets an answer', async ({ page }) => {
 		[`select id from fillups`, 'Not all of it', 'fillups_select'],
 		[`select id from fillups where id = 'golf-1'`, 'Done'],
 		[`select id from fillups where id = 'no such thing'`, 'No rows'],
-		[`delete from fillups where id = 'golf-5'`, 'Nothing there', 'fillups_delete'],
+		// The app deletes with a mark, so nobody has a real DELETE.
+		[`delete from fillups where id = 'golf-5'`, 'Refused', 'grant'],
 		[
 			`with gone as (delete from fillups where id = 'golf-5' returning id) select * from gone`,
-			'Nothing there',
-			'fillups_delete',
+			'Refused',
+			'grant',
 		],
 		[
 			`merge into fillups f using (values ('golf-5')) v(id) on f.id = v.id when matched then delete`,
 			'Refused',
-			'fillups_delete',
+			'grant',
 		],
 		// What the app really sends: an upsert.
 		[
