@@ -1,0 +1,765 @@
+/* Three papers for three people and a dark green for the database. The panel of whoever you are runs
+   into the line of things to try, and the colour of the button that sends is theirs too. */
+
+@font-face {
+	font-family: Archivo;
+	src: url('../node_modules/@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2')
+		format('woff2');
+	font-weight: 100 900;
+	font-stretch: 62% 125%;
+	font-display: swap;
+}
+/* The same foundry's monospaced: for what is typed and what Postgres prints, and nothing else. */
+@font-face {
+	font-family: 'Chivo Mono';
+	src: url('../node_modules/@fontsource-variable/chivo-mono/files/chivo-mono-latin-wght-normal.woff2')
+		format('woff2');
+	font-weight: 100 900;
+	font-display: swap;
+}
+
+:root {
+	--side: 16px;
+	--ink: #10211e;
+	--cream: #f3f0da;
+	--green: #143d37;
+	--deep: #0e302b;
+	--quiet: #a9c8bb;
+	--away: #8bb0a3;
+	--lit: #ffd98a;
+	--alarm: #ff9f7c;
+	--ana: #f7c548;
+	--ben: #ef9068;
+	--cleo: #bccac8;
+	color: var(--ink);
+	background: var(--cream);
+	font-family: Archivo, 'Arial Narrow', Arial, sans-serif;
+	font-size: 16px;
+	line-height: 1.42;
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+	-webkit-tap-highlight-color: transparent;
+}
+
+* {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+body {
+	font-stretch: 92%;
+}
+button,
+input,
+textarea {
+	font: inherit;
+	color: inherit;
+	background: none;
+	border: 0;
+	border-radius: 0;
+}
+button {
+	cursor: pointer;
+	text-align: left;
+}
+button:disabled {
+	cursor: default;
+}
+h1,
+h2 {
+	font: inherit;
+}
+ul,
+ol {
+	list-style: none;
+}
+p {
+	text-wrap: pretty;
+}
+:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+main.ana {
+	--paper: var(--ana);
+}
+main.ben {
+	--paper: var(--ben);
+}
+main.cleo {
+	--paper: var(--cleo);
+}
+
+/* --- what this is --- */
+
+header {
+	padding: 14px var(--side) 14px;
+}
+.todo {
+	font-weight: 640;
+	margin-bottom: 9px;
+}
+h1 {
+	font-size: 29px;
+	line-height: 1;
+	font-weight: 640;
+	font-stretch: 80%;
+	letter-spacing: -0.012em;
+	text-wrap: balance;
+	margin-bottom: 8px;
+}
+.engine {
+	font-size: 14px;
+	color: #4f6560;
+	margin-top: 5px;
+}
+
+/* --- the same car, as each of them gets it --- */
+
+.people {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	grid-template-rows: auto 1fr;
+}
+.panel {
+	display: contents;
+}
+.panel.ana > * {
+	background: var(--ana);
+}
+.panel.ben > * {
+	background: var(--ben);
+}
+.panel.cleo > * {
+	background: var(--cleo);
+}
+.be {
+	grid-row: 1;
+	padding: 9px 10px 10px var(--side);
+	font-size: 14px;
+	line-height: 1.2;
+}
+.be strong {
+	display: block;
+	font-size: 25px;
+	line-height: 1.05;
+	font-weight: 640;
+	font-stretch: 80%;
+}
+.be span,
+.be em {
+	display: block;
+	font-style: normal;
+}
+.be em {
+	font-weight: 640;
+}
+.be:focus-visible {
+	outline-offset: -3px;
+}
+.be[aria-pressed='true'] strong {
+	text-decoration: underline;
+	text-decoration-thickness: 3px;
+	text-underline-offset: 0.12em;
+}
+.sees {
+	position: relative;
+	grid-row: 2;
+	grid-column: 1 / -1;
+	padding: 6px var(--side) 14px;
+}
+.panel[data-active='false'] .sees {
+	display: none;
+}
+.average {
+	display: flex;
+	align-items: baseline;
+	gap: 0.35em;
+}
+.average b {
+	font-size: 52px;
+	line-height: 1;
+	font-weight: 520;
+	font-stretch: 84%;
+	letter-spacing: -0.03em;
+	font-variant-numeric: tabular-nums;
+}
+.struck {
+	font-weight: 640;
+}
+.log {
+	margin: 4px 0 8px;
+	font-variant-numeric: tabular-nums;
+}
+.log li {
+	display: grid;
+	grid-template-columns: 3.2em 3.4em 3.2em 1fr auto;
+	column-gap: 6px;
+	align-items: baseline;
+	padding: 5px 0 6px;
+	border-top: 1px solid rgb(16 33 30 / 0.28);
+}
+.log li:last-child {
+	border-bottom: 1px solid rgb(16 33 30 / 0.28);
+}
+.log [data-touched='true'] {
+	background: rgb(16 33 30 / 0.13);
+	box-shadow:
+		-6px 0 0 rgb(16 33 30 / 0.13),
+		6px 0 0 rgb(16 33 30 / 0.13);
+}
+.liters {
+	font-weight: 640;
+}
+.station,
+.km small {
+	display: none;
+}
+.km small {
+	font-size: 1em;
+}
+.does {
+	display: flex;
+	gap: 14px;
+}
+.does button,
+.edit button,
+.buttons button {
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+	padding: 3px 0;
+}
+.edit {
+	grid-column: 3 / -1;
+	display: flex;
+	gap: 10px;
+	justify-content: flex-end;
+}
+.edit input {
+	width: 4.6em;
+	padding: 1px 4px;
+	background: rgb(255 255 255 / 0.55);
+	font-weight: 640;
+}
+.deleted :is(.day, .km, .liters, .author, .station) {
+	text-decoration: line-through;
+	opacity: 0.62;
+}
+.absent {
+	max-width: 30em;
+}
+.buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 18px;
+	margin-top: 8px;
+}
+.buttons .open {
+	background: var(--ink);
+	color: var(--paper);
+	padding: 3px 10px;
+	text-decoration: none;
+}
+
+.result {
+	margin-top: 10px;
+	padding: 7px 10px 8px;
+	background: var(--ink);
+	color: var(--paper);
+}
+.result a {
+	color: inherit;
+	text-underline-offset: 0.2em;
+	margin-left: 0.4em;
+}
+
+/* --- what to try, as a sentence --- */
+
+.attempts {
+	background: var(--paper);
+	padding: 12px var(--side) 16px;
+	font-size: 22px;
+	line-height: 1.34;
+	font-stretch: 82%;
+	border-top: 2px solid var(--ink);
+}
+.attempts :is(h2, ul, li, button) {
+	display: inline;
+}
+.attempts h2 {
+	font-weight: 700;
+	margin-right: 0.35em;
+}
+.attempts ul + h2 {
+	margin-left: 0.5em;
+}
+.attempts button {
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.17em;
+	margin-right: 0.75em;
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+.attempts button[aria-pressed='true'] {
+	background: var(--ink);
+	color: var(--paper);
+	text-decoration: none;
+	box-shadow:
+		-0.25em 0 0 var(--ink),
+		0.25em 0 0 var(--ink);
+}
+
+/* --- what goes to Postgres and what comes back --- */
+
+.console {
+	background: var(--green);
+	color: var(--cream);
+	padding: 16px var(--side) 28px;
+	display: grid;
+	gap: 20px;
+	scroll-margin-top: 8px;
+}
+.console > * {
+	min-width: 0;
+}
+.sql label {
+	display: block;
+	margin-bottom: 8px;
+}
+.sql label b {
+	background: var(--paper);
+	color: var(--ink);
+	font-weight: 640;
+	padding: 1px 8px 2px;
+	margin-right: 0.3em;
+}
+textarea,
+.said,
+.table,
+.files pre,
+.law li::marker {
+	font-family: 'Chivo Mono', ui-monospace, Consolas, monospace;
+}
+textarea {
+	display: block;
+	width: 100%;
+	background: var(--deep);
+	padding: 11px 13px;
+	/* Under 16px an iPhone zooms the page in on touching it. */
+	font-size: 16px;
+	line-height: 1.5;
+	white-space: pre;
+	overflow: auto;
+	resize: vertical;
+	tab-size: 2;
+}
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 18px;
+	margin-top: 10px;
+}
+.actions button {
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+	padding: 6px 0;
+}
+.actions small {
+	font-size: 14px;
+	color: var(--quiet);
+}
+.actions .send,
+.verdict .actions button {
+	background: var(--paper);
+	color: var(--ink);
+	font-weight: 640;
+	text-decoration: none;
+	padding: 8px 16px 9px;
+}
+button:disabled {
+	opacity: 0.55;
+}
+.answer h2 {
+	font-size: 14px;
+	color: var(--quiet);
+}
+.said {
+	font-size: 14px;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+.said p {
+	white-space: pre-wrap;
+}
+.said small {
+	display: block;
+	font-size: 12.5px;
+	color: var(--quiet);
+}
+.table {
+	max-height: 15em;
+	overflow: auto;
+	margin-top: 14px;
+	background: var(--deep);
+	line-height: 1.5;
+}
+.table table {
+	border-collapse: collapse;
+	font-size: 13px;
+}
+.table :is(th, td) {
+	text-align: left;
+	vertical-align: top;
+	font-weight: 400;
+	padding: 3px 12px;
+	max-width: 34em;
+	overflow-wrap: normal;
+}
+.table td:first-child {
+	white-space: nowrap;
+}
+.table th {
+	position: sticky;
+	top: 0;
+	background: var(--deep);
+	color: var(--quiet);
+}
+.verdict {
+	margin-top: 12px;
+	max-width: 36em;
+}
+.word {
+	font-size: 40px;
+	line-height: 1.02;
+	font-weight: 600;
+	font-stretch: 80%;
+	letter-spacing: -0.012em;
+	margin-bottom: 5px;
+}
+.up {
+	color: inherit;
+	text-underline-offset: 0.2em;
+	margin-left: 0.4em;
+}
+.then {
+	margin-top: 10px;
+	padding-left: 12px;
+	border-left: 3px solid var(--away);
+}
+[data-verdict='without'] .word {
+	color: var(--alarm);
+}
+.out {
+	color: var(--alarm);
+	font-weight: 640;
+}
+.law + .law {
+	margin-top: 18px;
+}
+.law figcaption {
+	font-size: 14px;
+	color: var(--quiet);
+}
+.law figcaption b {
+	color: var(--cream);
+	font-weight: 640;
+	font-size: 16px;
+	margin-right: 0.3em;
+}
+.law ol {
+	list-style: decimal;
+	padding-left: 40px;
+	margin: 5px 0;
+}
+.law li {
+	color: var(--away);
+	font-size: 15.5px;
+	line-height: 1.38;
+}
+.law li::marker {
+	font-size: 12px;
+	color: var(--away);
+}
+.law li[data-lit='true'] {
+	color: var(--lit);
+	font-weight: 640;
+}
+.law code {
+	display: block;
+	font: inherit;
+	font-stretch: 88%;
+	padding-left: calc((var(--in, 0) + 1.2) * 1.3em);
+	text-indent: -1.2em;
+	overflow-wrap: anywhere;
+	min-height: 1em;
+}
+.ask {
+	margin-top: 14px;
+	font-size: 14px;
+	color: var(--quiet);
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+	padding: 4px 0;
+}
+
+/* --- for whoever wants to know more --- */
+
+footer {
+	display: grid;
+	gap: 26px;
+	padding: 34px var(--side) 56px;
+}
+footer h2 {
+	font-size: 23px;
+	line-height: 1.1;
+	font-weight: 640;
+	font-stretch: 82%;
+	margin-bottom: 7px;
+}
+footer p + p {
+	margin-top: 0.55em;
+}
+.files {
+	min-width: 0;
+}
+details {
+	border-top: 1px solid rgb(16 33 30 / 0.3);
+}
+details:first-of-type {
+	margin-top: 10px;
+}
+summary {
+	cursor: pointer;
+	padding: 8px 0;
+}
+summary small {
+	color: #4f6560;
+	font-size: 14px;
+	margin-left: 0.5em;
+}
+.files pre {
+	font-size: 12.5px;
+	line-height: 1.5;
+	overflow-x: auto;
+	tab-size: 2;
+	padding: 4px 0 18px;
+}
+
+/* On a phone the answer goes first, and what was sent, to change it, after it. */
+@media (max-width: 699px) {
+	.sql {
+		order: 1;
+	}
+	.answer {
+		scroll-margin-top: 14px;
+	}
+	.sql .first {
+		display: none;
+	}
+	.attempts h2 {
+		display: block;
+	}
+	.attempts ul + h2 {
+		margin: 8px 0 0;
+	}
+}
+
+/* A tablet: one person at a time, with room for the station. */
+@media (min-width: 700px) {
+	.answer .first {
+		display: none;
+	}
+	:root {
+		--side: 28px;
+	}
+	.log li {
+		grid-template-columns: 4em 6.4em 5em 4em 1fr auto;
+	}
+	.station {
+		display: block;
+	}
+	.km small {
+		display: inline;
+	}
+	.console {
+		grid-template-columns: 1fr 1fr;
+		gap: 24px 36px;
+	}
+	.laws {
+		grid-column: 1 / -1;
+	}
+}
+
+@media (min-width: 1200px) {
+	:root {
+		--side: 40px;
+	}
+
+	header {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		gap: 4px 40px;
+		padding-block: 20px 18px;
+		align-items: baseline;
+	}
+	h1 {
+		font-size: clamp(33px, 3.15vw, 54px);
+		margin: 0;
+	}
+	header .todo {
+		margin: 0 0 6px;
+	}
+	header p {
+		font-size: 17px;
+		grid-column: 1 / -1;
+		max-width: 82em;
+	}
+	header .engine {
+		grid-area: 2 / 2;
+		font-size: 15px;
+		margin: 0;
+	}
+
+	.people {
+		grid-template-rows: none;
+		grid-template-columns: 1fr 1.6fr 1fr;
+		/* An emptied log must not pull up what you are reading below it. */
+		min-height: 300px;
+	}
+	.people:has(.ana[data-active='true']) {
+		grid-template-columns: 1.6fr 1fr 1fr;
+	}
+	.people:has(.cleo[data-active='true']) {
+		grid-template-columns: 1fr 1fr 1.6fr;
+	}
+	.panel {
+		display: flex;
+		flex-direction: column;
+		position: relative;
+		min-width: 0;
+	}
+	.be {
+		padding: 12px var(--right, 24px) 4px var(--left, 24px);
+		font-size: 16px;
+		min-height: 62px;
+	}
+	.be strong {
+		font-size: 31px;
+	}
+	.be strong,
+	.be span {
+		display: inline;
+		margin-right: 0.15em;
+	}
+	.be em {
+		display: none;
+	}
+	.be:hover strong {
+		text-decoration: underline;
+		text-decoration-thickness: 3px;
+		text-underline-offset: 0.12em;
+	}
+	.sees,
+	.panel[data-active='false'] .sees {
+		display: block;
+		position: static;
+		flex: 1;
+		padding: 0 var(--right, 24px) 14px var(--left, 24px);
+	}
+	.panel.ana {
+		--left: var(--side);
+	}
+	.panel.cleo {
+		--right: var(--side);
+	}
+	.average {
+		position: absolute;
+		top: 8px;
+		right: var(--right, 24px);
+		pointer-events: none;
+	}
+	.average span:first-child {
+		display: none;
+	}
+	.average b {
+		font-size: 50px;
+	}
+	.panel[data-active='false'] .log li {
+		grid-template-columns: 3.3em 6.4em 1fr auto;
+	}
+	.panel .log li {
+		padding: 3px 0 4px;
+	}
+	.panel[data-active='false'] .station {
+		display: none;
+	}
+	.panel[data-active='true'] .log li {
+		grid-template-columns: 3.3em 6.2em 4em 3em 1fr auto;
+	}
+	.panel[data-active='false'] .author {
+		text-align: right;
+	}
+	.panel[data-active='true'] .station {
+		display: block;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.does button,
+	.edit button {
+		padding: 0;
+	}
+	.besides,
+	.buttons {
+		font-size: 15px;
+	}
+	/* It is all in sight already. */
+	.result,
+	.up {
+		display: none;
+	}
+
+	.attempts {
+		font-size: clamp(22px, 1.75vw, 31px);
+		padding-block: 12px 15px;
+	}
+
+	.laws {
+		grid-column: auto;
+	}
+	.console {
+		grid-template-columns: minmax(400px, 30fr) 30fr 40fr;
+		gap: 44px;
+		padding-block: 20px 44px;
+	}
+	textarea {
+		font-size: 13.5px;
+	}
+	.word {
+		font-size: 46px;
+	}
+	.law li {
+		font-size: 16px;
+	}
+
+	footer {
+		grid-template-columns: repeat(3, 1fr);
+		gap: 34px 48px;
+		padding-block: 48px 72px;
+	}
+	.files {
+		grid-column: 1 / -1;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	* {
+		scroll-behavior: auto !important;
+	}
+}

@@ -1,0 +1,33 @@
+{
+	"name": "shared-vehicle-screen",
+	"private": true,
+	"type": "module",
+	"description": "The rules of the shared car, with a screen: be the owner, the guest or a stranger, and try to get past them.",
+	"engines": {
+		"node": ">=22.18"
+	},
+	"scripts": {
+		"dev": "next dev",
+		"build": "next build && node tools/double-click.mjs",
+		"one-file": "node tools/one-file.mjs",
+		"start": "node tools/serve.mjs",
+		"typecheck": "next typegen && tsc --noEmit",
+		"test": "playwright test"
+	},
+	"dependencies": {
+		"@electric-sql/pglite": "^0.6.4",
+		"@fontsource-variable/archivo": "^5.3.1",
+		"@fontsource-variable/chivo-mono": "^5.3.1",
+		"next": "^16.5.3",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1"
+	},
+	"devDependencies": {
+		"@playwright/test": "^1.66.1",
+		"@types/node": "^22.20.8",
+		"@types/react": "^19.3.4",
+		"@types/react-dom": "^19.3.0",
+		"esbuild": "^0.28.2",
+		"typescript": "^7.1.2"
+	}
+}
