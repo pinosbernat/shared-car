@@ -12,7 +12,7 @@ e:I[97367,["$2"],"$d"]
 :HL["./_next/static/chunks/02wpryt66bmbq.css","style"]
 :HC["/",""]
 5:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":["$L6",[["$","script","script-0",{"src":"./_next/static/chunks/2a6c83da2hlyt.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"./_next/static/chunks/08tpmx4s1pmjv.js","async":true,"nonce":"$undefined"}]],["$","$L7",null,{"children":["$","$8",null,{"name":"Next.MetadataOutlet","children":"$@9"}]}]]}],"p":false,"v":null}}]]
-0:{"P":null,"c":["",""],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"./_next/static/chunks/02wpryt66bmbq.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"./_next/static/chunks/12zzghlqdi8c5.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"en","children":["$","body",null,{"children":["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}]]}],"p":false,"v":null},"c":"$Q5"},"h":{"r":["$","$1","h",{"children":[null,["$","$Lb",null,{"children":"$Lc"}],["$","$Le",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$8",null,{"name":"Next.Metadata","children":"$Lf"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":false,"v":null}},"m":"$undefined","G":["$10",[["$","link","0",{"rel":"stylesheet","href":"./_next/static/chunks/02wpryt66bmbq.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"22JljktvP9UXcfRfpFmU7"}
+0:{"P":null,"c":["",""],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"./_next/static/chunks/02wpryt66bmbq.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"./_next/static/chunks/12zzghlqdi8c5.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"en","children":["$","body",null,{"children":["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}]]}],"p":false,"v":null},"c":"$Q5"},"h":{"r":["$","$1","h",{"children":[null,["$","$Lb",null,{"children":"$Lc"}],["$","$Le",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$8",null,{"name":"Next.Metadata","children":"$Lf"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":false,"v":null}},"m":"$undefined","G":["$10",[["$","link","0",{"rel":"stylesheet","href":"./_next/static/chunks/02wpryt66bmbq.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"XoEE5fqLyCW-vhITJUneq"}
 c:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#f3f0da"}]]
 11:I[27201,["$2"],"IconMark"]
 9:null
@@ -20,7 +20,7 @@ f:[["$","title","0",{"children":"Three people ask one database about the same ca
 12:"./_next/static/chunks/2a6c83da2hlyt.js"
 13:"./_next/static/chunks/08tpmx4s1pmjv.js"
 14:I[13409,["$2","$12","$13"],"Page"]
-15:T1008,-- The log: cars, fill-ups, the stations they were made at, and who is in each car.
+15:T1092,-- The log: cars, fill-ups, the stations they were made at, and who is in each car.
 --
 -- Ids are text because the phone creates them: a row is born offline and keeps its id. Times are
 -- epoch milliseconds, what Date.now() gives, because sync compares them as they come.
@@ -108,12 +108,13 @@ alter table public.vehicle_invites enable row level security;
 -- Without an account the app never touches the server.
 revoke all on public.vehicles, public.stations, public.fillups,
 	public.vehicle_members, public.vehicle_invites from anon, authenticated;
-grant select, insert, update, delete on public.vehicles, public.stations, public.fillups
-	to authenticated;
+-- No DELETE on these three: the app deletes by setting "deletedAt" (0002), and a real one takes the
+-- row away without telling the other phones.
+grant select, insert, update on public.vehicles, public.stations, public.fillups to authenticated;
 grant select, insert, delete on public.vehicle_invites to authenticated;
 -- People get in through accept_invite, never by writing here.
 grant select, delete on public.vehicle_members to authenticated;
-16:T38bb,-- Who can do what in a shared car.
+16:T3885,-- Who can do what in a shared car.
 --
 -- Anyone in the car corrects any fill-up. Only its author or the car's owner deletes it, and only
 -- the owner deletes the car.
@@ -395,8 +396,13 @@ create trigger fillups_keep_deleted before update on public.fillups
 -- Policies
 --
 -- Deleting from the app is an UPDATE that sets "deletedAt". That is why the delete rule sits in the
--- `with check` of the update policies as well as in the delete ones. Taking the mark off is up to
--- `keep_deleted`, because a `with check` only sees the row as it will be.
+-- `with check` of the update policies. Taking the mark off is up to `keep_deleted`, because a
+-- `with check` only sees the row as it will be.
+--
+-- A real DELETE is not granted at all (0001). The app never sends one, and it would be a delete with
+-- no mark: the other phones never hear, and a station deleted that way leaves everyone's fill-ups
+-- without it and with their dates as they were. A phone that still has it and corrects one of those
+-- fill-ups is then refused, and the rest of its upload with it.
 -- ---------------------------------------------------------------------------------------
 
 -- The owner's part is not redundant: an upsert also has to pass this policy with the new row, before
@@ -411,8 +417,6 @@ create policy vehicles_update on public.vehicles
 		(select public.is_member(id))
 		and ("deletedAt" is null or (select auth.uid()) = "userId")
 	);
-create policy vehicles_delete on public.vehicles
-	for delete using ((select auth.uid()) = "userId");
 
 create policy fillups_select on public.fillups
 	for select using ((select public.is_member("vehicleId")));
@@ -432,11 +436,6 @@ create policy fillups_update on public.fillups
 		)
 		and ("stationId" is null or (select public.can_use_station("stationId", "vehicleId")))
 	);
-create policy fillups_delete on public.fillups
-	for delete using (
-		(select public.is_member("vehicleId"))
-		and ((select auth.uid()) = "userId" or (select public.is_owner("vehicleId")))
-	);
 
 -- Your stations, plus the ones a shared car has used. Not the whole list: sharing one car must not
 -- tell where the others fill up the rest of the time.
@@ -454,8 +453,6 @@ create policy stations_update on public.stations
 		(select auth.uid()) = "userId"
 		or ("deletedAt" is null and (select public.is_station_of_my_cars(id)))
 	);
-create policy stations_delete on public.stations
-	for delete using ((select auth.uid()) = "userId");
 
 create policy vehicle_members_select on public.vehicle_members
 	for select using ((select public.is_member("vehicleId")));
@@ -496,7 +493,7 @@ grant execute on function
 	public.is_station_of_my_cars(text),
 	public.can_use_station(text, text)
 to authenticated;
-17:T160a,-- Getting into someone's car: a link that works once and lasts 24 hours.
+17:T16e2,-- Getting into someone's car: a link that works once and lasts 24 hours.
 --
 -- A link can be forwarded by mistake. One use and one day are what keep that from being a stranger
 -- in the car for good.
@@ -605,8 +602,10 @@ create trigger vehicle_members_withdraw_links
 	after delete on public.vehicle_members
 	for each row execute function public.withdraw_links();
 
--- What to call someone. Never the whole email address: a link that reaches the wrong person would
--- hand over a way to contact everyone in the car.
+-- What to call someone. Nothing from the email address: a link that reaches the wrong person would
+-- hand over a way to contact everyone in the car, and the part before the @ is often enough.
+-- Without a name it is a word and the start of their id, which the others in the car already have:
+-- two people without one still tell apart, and leaving changes nobody's.
 create function public.display_name(person auth.users)
 returns text
 language sql
@@ -619,7 +618,7 @@ as $$
 		else coalesce(
 			nullif(trim(person.raw_user_meta_data ->> 'name'), ''),
 			nullif(trim(person.raw_user_meta_data ->> 'full_name'), ''),
-			split_part(coalesce(person.email, ''), '@', 1)
+			'Driver ' || upper(left(person.id::text, 4))
 		)
 	end;
 $$;
