@@ -168,7 +168,9 @@ export function Page({ sources }: { sources: Sources }) {
 				))}
 				<section className="files">
 					<h2>{texts.files.title}</h2>
-					<p>{texts.files.text}</p>
+					<p>
+						{texts.files.text} <a href={texts.files.code.href}>{texts.files.code.text}</a>
+					</p>
 					{sources.migrations.map(({ name, text }) => (
 						<details key={name}>
 							<summary>

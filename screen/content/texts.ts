@@ -289,6 +289,7 @@ export const texts = {
 	files: {
 		title: 'The rules, whole',
 		text: 'The four files this page has just run.',
+		code: { text: 'They and the page are on GitHub.', href: 'https://github.com/pinosbernat/shared-car' },
 		lines: (count: number) => `${count} lines`,
 	},
 };
