@@ -1,0 +1,733 @@
+1:"$Sreact.fragment"
+2:"./_next/static/chunks/12zzghlqdi8c5.js"
+3:I[39756,["$2"],"default"]
+4:I[37457,["$2"],"default"]
+8:"./_next/static/chunks/2a6c83da2hlyt.js"
+9:"./_next/static/chunks/08tpmx4s1pmjv.js"
+a:I[13409,["$2","$8","$9"],"Page"]
+13:"ViewportBoundary"
+14:I[97367,["$2"],"$13"]
+15:"MetadataBoundary"
+16:I[97367,["$2"],"$15"]
+17:"$Sreact.suspense"
+18:I[27201,["$2"],"IconMark"]
+:HL["./_next/static/chunks/02wpryt66bmbq.css","style"]
+6:X
+b:T1008,-- The log: cars, fill-ups, the stations they were made at, and who is in each car.
+--
+-- Ids are text because the phone creates them: a row is born offline and keeps its id. Times are
+-- epoch milliseconds, what Date.now() gives, because sync compares them as they come.
+-- Column names are the ones the phone uses in SQLite, hence the camelCase.
+
+create table public.vehicles (
+	id          text   primary key,
+	name        text   not null,
+	plate       text,
+	"createdAt" bigint not null,
+	"updatedAt" bigint not null,
+	-- Nothing is deleted with DELETE. The mark is how the other phones find out.
+	"deletedAt" bigint,
+	version     integer not null default 1,
+	-- The owner.
+	"userId"    uuid   not null references auth.users (id) on delete cascade
+);
+
+create table public.stations (
+	id          text   primary key,
+	name        text   not null,
+	brand       text,
+	lat         double precision,
+	lon         double precision,
+	"createdAt" bigint not null,
+	"updatedAt" bigint not null,
+	"deletedAt" bigint,
+	version     integer not null default 1,
+	"userId"    uuid   not null references auth.users (id) on delete cascade
+);
+
+create table public.fillups (
+	id             text   primary key,
+	"vehicleId"    text   not null references public.vehicles (id) on delete cascade,
+	"dateTimeIso"  text   not null,
+	"odometerKm"   double precision not null,
+	liters         double precision not null,
+	"amountOrig"   double precision not null,
+	"currencyOrig" text   not null,
+	"isFull"       integer not null,
+	"stationId"    text   references public.stations (id) on delete set null,
+	note           text,
+	"createdAt"    bigint not null,
+	"updatedAt"    bigint not null,
+	"deletedAt"    bigint,
+	version        integer not null default 1,
+	-- The author: whoever logged it, even if someone else corrects it later.
+	"userId"       uuid   not null references auth.users (id) on delete cascade
+);
+
+create table public.vehicle_members (
+	"vehicleId" text   not null references public.vehicles (id) on delete cascade,
+	"userId"    uuid   not null references auth.users (id) on delete cascade,
+	role        text   not null default 'member' check (role in ('owner', 'member')),
+	"createdAt" bigint not null,
+	primary key ("vehicleId", "userId")
+);
+
+create table public.vehicle_invites (
+	-- The token in the link.
+	id          text   primary key default gen_random_uuid()::text,
+	"vehicleId" text   not null references public.vehicles (id) on delete cascade,
+	"createdBy" uuid   not null references auth.users (id) on delete cascade,
+	"createdAt" bigint not null,
+	"expiresAt" bigint not null,
+	"usedAt"    bigint,
+	"usedBy"    uuid   references auth.users (id) on delete set null
+);
+
+create index idx_vehicles_user_updated on public.vehicles ("userId", "updatedAt");
+create index idx_stations_user_updated on public.stations ("userId", "updatedAt");
+create index idx_fillups_user_updated  on public.fillups  ("userId", "updatedAt");
+create index idx_fillups_vehicle       on public.fillups  ("vehicleId");
+create index idx_fillups_station       on public.fillups  ("stationId");
+create index idx_vehicle_invites_vehicle on public.vehicle_invites ("vehicleId");
+-- Read for every row of every table above.
+create index idx_vehicle_members_user on public.vehicle_members ("userId", "vehicleId");
+
+alter table public.vehicles        enable row level security;
+alter table public.stations        enable row level security;
+alter table public.fillups         enable row level security;
+alter table public.vehicle_members enable row level security;
+alter table public.vehicle_invites enable row level security;
+
+-- Without an account the app never touches the server.
+revoke all on public.vehicles, public.stations, public.fillups,
+	public.vehicle_members, public.vehicle_invites from anon, authenticated;
+grant select, insert, update, delete on public.vehicles, public.stations, public.fillups
+	to authenticated;
+grant select, insert, delete on public.vehicle_invites to authenticated;
+-- People get in through accept_invite, never by writing here.
+grant select, delete on public.vehicle_members to authenticated;
+c:T38bb,-- Who can do what in a shared car.
+--
+-- Anyone in the car corrects any fill-up. Only its author or the car's owner deletes it, and only
+-- the owner deletes the car.
+
+-- ---------------------------------------------------------------------------------------
+-- The questions the policies ask
+--
+-- They are `security definer` because a policy on fillups that reads vehicle_members sets off that
+-- table's own policy, which reads it again, and Postgres stops the recursion with an error. The
+-- empty search_path keeps anyone from putting their own schema in front.
+-- ---------------------------------------------------------------------------------------
+
+create function public.is_member(vehicle text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+	select exists (
+		select 1 from public.vehicle_members m
+		where m."vehicleId" = vehicle and m."userId" = (select auth.uid())
+	);
+$$;
+
+create function public.is_owner(vehicle text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+	select exists (
+		select 1 from public.vehicles v
+		where v.id = vehicle and v."userId" = (select auth.uid())
+	);
+$$;
+
+create function public.is_station_of_my_cars(station text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+	select exists (
+		select 1
+		from public.fillups f
+		join public.vehicle_members m on m."vehicleId" = f."vehicleId"
+		where f."stationId" = station and m."userId" = (select auth.uid())
+	);
+$$;
+
+-- Using a station in one of your cars lets you see it, so which ones you can use has to be limited
+-- too: yours, or one this same car has already used. Anybody with an account can call this through the
+-- API, so it says nothing about a car you are not in.
+create function public.can_use_station(station text, vehicle text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+	select exists (
+		select 1 from public.stations s
+		where s.id = station and s."userId" = (select auth.uid())
+	) or exists (
+		select 1 from public.fillups f
+		where f."stationId" = station and f."vehicleId" = vehicle
+			and public.is_member(vehicle)
+	);
+$$;
+
+-- ---------------------------------------------------------------------------------------
+-- The owner is added by the server
+--
+-- If the phone did it, a dropped connection between the two inserts would leave a car nobody can
+-- see, not even whoever created it.
+-- ---------------------------------------------------------------------------------------
+
+create function public.add_owner_as_member()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+	insert into public.vehicle_members ("vehicleId", "userId", role, "createdAt")
+	values (new.id, new."userId", 'owner', new."createdAt")
+	on conflict do nothing;
+	return new;
+end;
+$$;
+
+create trigger vehicles_add_owner
+	after insert on public.vehicles
+	for each row execute function public.add_owner_as_member();
+
+-- ---------------------------------------------------------------------------------------
+-- The server signs, and the signature does not change
+--
+-- A trigger, because `with check` cannot see the old row. Without it the delete rule falls in two
+-- steps: a guest makes the car theirs, then deletes it.
+--
+-- A new row is signed by whoever sends it. That is also what lets a guest correct someone else's car
+-- or station: the app writes with an upsert, and Postgres checks the insert policy on the row it is
+-- sent even when it ends up updating the one that was there.
+--
+-- The one legitimate change is handing a car over when its owner closes the account (0004). That
+-- function turns `app.handover` on for its own transaction. A client only reaches the functions in
+-- `public`, and no other one sets it.
+-- ---------------------------------------------------------------------------------------
+
+create function public.keep_author()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+	if tg_op = 'INSERT' then
+		new."userId" := coalesce((select auth.uid()), new."userId");
+	elsif current_setting('app.handover', true) is distinct from 'on' then
+		new."userId" := old."userId";
+	end if;
+	return new;
+end;
+$$;
+
+create trigger vehicles_keep_author before insert or update on public.vehicles
+	for each row execute function public.keep_author();
+create trigger stations_keep_author before insert or update on public.stations
+	for each row execute function public.keep_author();
+create trigger fillups_keep_author before insert or update on public.fillups
+	for each row execute function public.keep_author();
+
+-- Nor does the car of a fill-up, nor its id. Moving it to another car is one more way of deleting it
+-- from this one, and so is giving it another id: the row is gone and no phone gets the mark that says
+-- so. The app does neither. Cars and stations need no check for the id, because their policies already
+-- look the new one up.
+create function public.keep_in_place()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+	if new."vehicleId" <> old."vehicleId" then
+		raise exception 'fillup_cannot_change_car';
+	end if;
+	if new.id <> old.id then
+		raise exception 'fillup_cannot_change_id';
+	end if;
+	return new;
+end;
+$$;
+
+create trigger fillups_keep_in_place before update on public.fillups
+	for each row execute function public.keep_in_place();
+
+-- ---------------------------------------------------------------------------------------
+-- What the phone sends and the server corrects
+--
+-- Corrects, and does not refuse. The phone uploads up to a hundred rows in one upsert, and an error
+-- in one of them leaves the other ninety-nine waiting. So whatever an honest phone could send,
+-- because it was offline or its clock is fast, has to go in without one.
+-- ---------------------------------------------------------------------------------------
+
+-- The counter goes up by one with each write. If the phone's figure were kept, a guest could leave it
+-- at the highest an integer holds, and the next thing to add one to it, closing the owner's account,
+-- would fail for good.
+create function public.count_version()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+	if tg_op = 'INSERT' then
+		new.version := 1;
+	else
+		new.version := old.version + 1;
+	end if;
+	return new;
+end;
+$$;
+
+create trigger vehicles_count_version before insert or update on public.vehicles
+	for each row execute function public.count_version();
+create trigger stations_count_version before insert or update on public.stations
+	for each row execute function public.count_version();
+create trigger fillups_count_version before insert or update on public.fillups
+	for each row execute function public.count_version();
+
+-- Nothing is written after now. Each phone asks for what changed since the latest date it has seen,
+-- so one row dated in the year 3000 leaves everyone in the car without news for good. A clock two
+-- minutes fast does the same for two minutes, and that is an honest phone: it is put right, not
+-- refused. An old date stays, because it is what a phone that was offline sends.
+create function public.no_later_than_now()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+	new."updatedAt" := least(
+		new."updatedAt",
+		(extract(epoch from clock_timestamp()) * 1000)::bigint
+	);
+	return new;
+end;
+$$;
+
+create trigger vehicles_no_later_than_now before insert or update on public.vehicles
+	for each row execute function public.no_later_than_now();
+create trigger stations_no_later_than_now before insert or update on public.stations
+	for each row execute function public.no_later_than_now();
+create trigger fillups_no_later_than_now before insert or update on public.fillups
+	for each row execute function public.no_later_than_now();
+
+-- A station is one row for everyone who uses it. While its owner is in the car that is the idea: one
+-- of them corrects the name and it is right for all. Once they are out, it would let them write in a
+-- log they can no longer see, and the ones who stay write in theirs. So it stays as it was. Returning
+-- nothing skips the row without an error, and the cascades and `hand_over_cars` run with nobody
+-- signed in.
+create function public.keep_station_of_the_absent()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+	if (select auth.uid()) is not null and exists (
+		select 1 from public.fillups f
+		where f."stationId" = old.id and not exists (
+			select 1 from public.vehicle_members m
+			where m."vehicleId" = f."vehicleId" and m."userId" = old."userId"
+		)
+	) then
+		return null;
+	end if;
+	return coalesce(new, old);
+end;
+$$;
+
+create trigger stations_keep_of_the_absent before update or delete on public.stations
+	for each row execute function public.keep_station_of_the_absent();
+
+-- The mark of a deleted row only comes off by whoever could put it: its author, or the car's owner.
+-- Someone else's phone sends the row without the mark whenever it corrected it before hearing that it
+-- was deleted, so this is not an error either: the row is skipped, and dated again so that their phone
+-- does hear.
+create function public.keep_deleted()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+	if (select auth.uid()) is null
+		or (select auth.uid()) = old."userId"
+		or public.is_owner(to_jsonb(old) ->> 'vehicleId')
+	then
+		return new;
+	end if;
+	execute format('update public.%I set "updatedAt" = $1 where id = $2', tg_table_name)
+	using (extract(epoch from clock_timestamp()) * 1000)::bigint, old.id;
+	return null;
+end;
+$$;
+
+create trigger vehicles_keep_deleted before update on public.vehicles
+	for each row when (old."deletedAt" is not null and new."deletedAt" is null)
+	execute function public.keep_deleted();
+create trigger stations_keep_deleted before update on public.stations
+	for each row when (old."deletedAt" is not null and new."deletedAt" is null)
+	execute function public.keep_deleted();
+create trigger fillups_keep_deleted before update on public.fillups
+	for each row when (old."deletedAt" is not null and new."deletedAt" is null)
+	execute function public.keep_deleted();
+
+-- ---------------------------------------------------------------------------------------
+-- Policies
+--
+-- Deleting from the app is an UPDATE that sets "deletedAt". That is why the delete rule sits in the
+-- `with check` of the update policies as well as in the delete ones. Taking the mark off is up to
+-- `keep_deleted`, because a `with check` only sees the row as it will be.
+-- ---------------------------------------------------------------------------------------
+
+-- The owner's part is not redundant: an upsert also has to pass this policy with the new row, before
+-- the trigger above has made its creator a member.
+create policy vehicles_select on public.vehicles
+	for select using ((select auth.uid()) = "userId" or (select public.is_member(id)));
+create policy vehicles_insert on public.vehicles
+	for insert with check ((select auth.uid()) = "userId");
+create policy vehicles_update on public.vehicles
+	for update using ((select public.is_member(id)))
+	with check (
+		(select public.is_member(id))
+		and ("deletedAt" is null or (select auth.uid()) = "userId")
+	);
+create policy vehicles_delete on public.vehicles
+	for delete using ((select auth.uid()) = "userId");
+
+create policy fillups_select on public.fillups
+	for select using ((select public.is_member("vehicleId")));
+create policy fillups_insert on public.fillups
+	for insert with check (
+		(select public.is_member("vehicleId"))
+		and ("stationId" is null or (select public.can_use_station("stationId", "vehicleId")))
+	);
+create policy fillups_update on public.fillups
+	for update using ((select public.is_member("vehicleId")))
+	with check (
+		(select public.is_member("vehicleId"))
+		and (
+			"deletedAt" is null
+			or (select auth.uid()) = "userId"
+			or (select public.is_owner("vehicleId"))
+		)
+		and ("stationId" is null or (select public.can_use_station("stationId", "vehicleId")))
+	);
+create policy fillups_delete on public.fillups
+	for delete using (
+		(select public.is_member("vehicleId"))
+		and ((select auth.uid()) = "userId" or (select public.is_owner("vehicleId")))
+	);
+
+-- Your stations, plus the ones a shared car has used. Not the whole list: sharing one car must not
+-- tell where the others fill up the rest of the time.
+create policy stations_select on public.stations
+	for select using (
+		(select auth.uid()) = "userId" or (select public.is_station_of_my_cars(id))
+	);
+create policy stations_insert on public.stations
+	for insert with check ((select auth.uid()) = "userId");
+create policy stations_update on public.stations
+	for update using (
+		(select auth.uid()) = "userId" or (select public.is_station_of_my_cars(id))
+	)
+	with check (
+		(select auth.uid()) = "userId"
+		or ("deletedAt" is null and (select public.is_station_of_my_cars(id)))
+	);
+create policy stations_delete on public.stations
+	for delete using ((select auth.uid()) = "userId");
+
+create policy vehicle_members_select on public.vehicle_members
+	for select using ((select public.is_member("vehicleId")));
+-- You can leave and the owner can remove you. The owner cannot leave: the car would be left with
+-- nobody able to invite, remove or delete. It is a policy and not a `before delete` trigger so that
+-- deleting the car still cascades here; cascades do not go through policies.
+create policy vehicle_members_delete on public.vehicle_members
+	for delete using (
+		role <> 'owner'
+		and ((select auth.uid()) = "userId" or (select public.is_owner("vehicleId")))
+	);
+
+-- ---------------------------------------------------------------------------------------
+-- Who can call what
+--
+-- Supabase grants execute on every new function in `public` to anon and authenticated by name, so
+-- `revoke … from public` alone leaves the door open.
+-- ---------------------------------------------------------------------------------------
+
+revoke all on function
+	public.is_member(text),
+	public.is_owner(text),
+	public.is_station_of_my_cars(text),
+	public.can_use_station(text, text),
+	public.add_owner_as_member(),
+	public.keep_author(),
+	public.keep_in_place(),
+	public.count_version(),
+	public.no_later_than_now(),
+	public.keep_station_of_the_absent(),
+	public.keep_deleted()
+from public, anon, authenticated;
+
+-- A policy runs its functions as whoever is asking.
+grant execute on function
+	public.is_member(text),
+	public.is_owner(text),
+	public.is_station_of_my_cars(text),
+	public.can_use_station(text, text)
+to authenticated;
+d:T160a,-- Getting into someone's car: a link that works once and lasts 24 hours.
+--
+-- A link can be forwarded by mistake. One use and one day are what keep that from being a stranger
+-- in the car for good.
+
+-- Only the owner makes, sees and withdraws them. Nobody edits one: that would be reopening it.
+create policy vehicle_invites_select on public.vehicle_invites
+	for select using ((select public.is_owner("vehicleId")));
+create policy vehicle_invites_insert on public.vehicle_invites
+	for insert with check (
+		"createdBy" = (select auth.uid()) and (select public.is_owner("vehicleId"))
+	);
+create policy vehicle_invites_delete on public.vehicle_invites
+	for delete using ((select public.is_owner("vehicleId")));
+
+-- The 24 hours are counted here. When the phone sent the dates, a patched client could make a link
+-- that never expired and a phone with the wrong time made links that were born expired.
+create function public.seal_invite()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+declare
+	now_ms bigint := (extract(epoch from clock_timestamp()) * 1000)::bigint;
+begin
+	new."createdAt" := now_ms;
+	new."expiresAt" := now_ms + 24 * 60 * 60 * 1000;
+	new."usedAt"    := null;
+	new."usedBy"    := null;
+	return new;
+end;
+$$;
+
+create trigger vehicle_invites_seal
+	before insert on public.vehicle_invites
+	for each row execute function public.seal_invite();
+
+-- Whoever accepts is not in the car yet, so no policy lets them read the invite or the car, and
+-- writing one would open what has to stay closed. This function checks it all and gives back only
+-- the id of the car.
+create function public.accept_invite(token text)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+	invite public.vehicle_invites%rowtype;
+	people integer;
+	now_ms bigint := (extract(epoch from clock_timestamp()) * 1000)::bigint;
+begin
+	-- Locked until this ends: two people opening the same link at once would both find it unused.
+	select * into invite from public.vehicle_invites where id = token for update;
+
+	if not found then                   raise exception 'invite_invalid'; end if;
+	if invite."usedAt" is not null then raise exception 'invite_used';    end if;
+	if invite."expiresAt" < now_ms then raise exception 'invite_expired'; end if;
+
+	-- Already in: not an error, and it does not spend the link either.
+	if exists (
+		select 1 from public.vehicle_members
+		where "vehicleId" = invite."vehicleId" and "userId" = (select auth.uid())
+	) then
+		return invite."vehicleId";
+	end if;
+
+	-- The same for two links and one seat. This lock lets everyone go on logging fill-ups. And a car
+	-- its owner has deleted takes nobody in, however good the link still is.
+	perform 1 from public.vehicles
+	where id = invite."vehicleId" and "deletedAt" is null
+	for no key update;
+	if not found then raise exception 'invite_invalid'; end if;
+
+	select count(*) into people from public.vehicle_members where "vehicleId" = invite."vehicleId";
+	if people >= 5 then raise exception 'car_full'; end if;
+
+	insert into public.vehicle_members ("vehicleId", "userId", role, "createdAt")
+	values (invite."vehicleId", (select auth.uid()), 'member', now_ms);
+
+	update public.vehicle_invites
+	set "usedAt" = now_ms, "usedBy" = (select auth.uid())
+	where id = token;
+
+	return invite."vehicleId";
+end;
+$$;
+
+-- Whoever is removed may have a link that nobody has used: opening one while in the car does not spend
+-- it. So removing someone withdraws the ones that are out. Leaving does not, or a guest could withdraw
+-- the owner's by going, and neither does closing an account, where nobody is signed in.
+create function public.withdraw_links()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+	if old."userId" <> (select auth.uid()) then
+		delete from public.vehicle_invites
+		where "vehicleId" = old."vehicleId" and "usedAt" is null;
+	end if;
+	return null;
+end;
+$$;
+
+create trigger vehicle_members_withdraw_links
+	after delete on public.vehicle_members
+	for each row execute function public.withdraw_links();
+
+-- What to call someone. Never the whole email address: a link that reaches the wrong person would
+-- hand over a way to contact everyone in the car.
+create function public.display_name(person auth.users)
+returns text
+language sql
+immutable
+set search_path = ''
+as $$
+	select case
+		-- Signs for the accounts that were closed (0004). It has no name.
+		when person.id = '00000000-0000-4000-8000-000000000000' then ''
+		else coalesce(
+			nullif(trim(person.raw_user_meta_data ->> 'name'), ''),
+			nullif(trim(person.raw_user_meta_data ->> 'full_name'), ''),
+			split_part(coalesce(person.email, ''), '@', 1)
+		)
+	end;
+$$;
+
+-- The people in a car, and the ones who left but logged something: their fill-ups stay, and the
+-- history has to say whose they are.
+create function public.people_in_car(vehicle text)
+returns table ("userId" uuid, name text, role text, "isMember" boolean)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+	select u.id, public.display_name(u), m.role, m."userId" is not null
+	from auth.users u
+	left join public.vehicle_members m on m."userId" = u.id and m."vehicleId" = vehicle
+	where public.is_member(vehicle)
+	  and (
+		m."userId" is not null
+		or exists (
+			select 1 from public.fillups f
+			where f."vehicleId" = vehicle and f."userId" = u.id
+		)
+	  );
+$$;
+
+revoke all on function
+	public.seal_invite(),
+	public.accept_invite(text),
+	public.withdraw_links(),
+	public.display_name(auth.users),
+	public.people_in_car(text)
+from public, anon, authenticated;
+
+grant execute on function public.accept_invite(text), public.people_in_car(text) to authenticated;
+e:Tb69,-- When someone closes their account, the shared car stays with the others.
+--
+-- Every table hangs from auth.users with `on delete cascade`, so deleting the owner used to take
+-- the car and everyone's fill-ups with it. A cascade can delete but it cannot hand over, so this
+-- runs first and the user is deleted after. If this fails, the account is not deleted.
+--
+-- The car goes to whoever has been in it longest. Its history stays whole: the fill-ups of the
+-- person leaving are signed by a "deleted account" user with no name. Null would not do: the phone
+-- signs any row that has no author, so the next person to correct one would become its author.
+--
+-- That user is created once with the Auth admin API, with the id below.
+
+-- Takes the user as an argument because the server function that deletes accounts calls it with the
+-- service key, where auth.uid() is null. That function gets the id from the caller's session, never
+-- from the request body.
+create function public.hand_over_cars(leaving uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+	deleted_account constant uuid := '00000000-0000-4000-8000-000000000000';
+	now_ms bigint := (extract(epoch from clock_timestamp()) * 1000)::bigint;
+	car    record;
+	heir   uuid;
+begin
+	perform set_config('app.handover', 'on', true);
+
+	for car in
+		select id from public.vehicles where "userId" = leaving and "deletedAt" is null
+	loop
+		-- The id breaks the tie: two people can join in the same millisecond.
+		select m."userId" into heir
+		from public.vehicle_members m
+		where m."vehicleId" = car.id and m."userId" <> leaving
+		order by m."createdAt", m."userId"
+		limit 1;
+
+		-- Nobody else in it: it goes with its owner.
+		continue when heir is null;
+
+		-- Phones only ask for what changed since last time, so without a new "updatedAt" none of
+		-- them would hear about the new owner.
+		update public.vehicles
+		set "userId" = heir, "updatedAt" = now_ms
+		where id = car.id;
+
+		update public.vehicle_members set role = 'owner'
+		where "vehicleId" = car.id and "userId" = heir;
+	end loop;
+
+	-- What is left in other people's cars stays there: the ones just handed over, and the ones the
+	-- person leaving was a guest in. The stations go to the owner of the car that used them, and only
+	-- those: the rest of the list is nobody else's business.
+	update public.stations s
+	set "userId" = v."userId", "updatedAt" = now_ms
+	from public.fillups f
+	join public.vehicles v on v.id = f."vehicleId"
+	where f."stationId" = s.id and s."userId" = leaving and v."userId" <> leaving;
+
+	update public.fillups f
+	set "userId" = deleted_account, "updatedAt" = now_ms
+	from public.vehicles v
+	where v.id = f."vehicleId" and f."userId" = leaving and v."userId" <> leaving;
+end;
+$$;
+
+revoke all on function public.hand_over_cars(uuid) from public, anon, authenticated;
+grant execute on function public.hand_over_cars(uuid) to service_role;
+7:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","$La",null,{"sources":{"stub":"-- The part of Supabase the migrations lean on, for running them on a plain Postgres.\n-- In CI the same tests also run on a real Supabase database, without this file.\n\ncreate role anon nologin;\ncreate role authenticated nologin;\ncreate role service_role nologin bypassrls;\n\ncreate schema auth;\ngrant usage on schema auth to anon, authenticated, service_role;\n\ncreate table auth.users (\n\tid                 uuid primary key,\n\temail              text,\n\traw_user_meta_data jsonb\n);\n\ncreate function auth.uid() returns uuid\nlanguage sql stable\nas $$\n\tselect (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')::uuid;\n$$;\n\n-- The defaults that leave every new function open to anyone holding the public key.\ngrant usage on schema public to anon, authenticated, service_role;\nalter default privileges in schema public\n\tgrant all on tables to anon, authenticated, service_role;\nalter default privileges in schema public\n\tgrant execute on functions to anon, authenticated, service_role;\n","migrations":[{"name":"0001_tables.sql","text":"$b"},{"name":"0002_access.sql","text":"$c"},{"name":"0003_invites.sql","text":"$d"},{"name":"0004_closing_an_account.sql","text":"$e"}],"console":"-- A phone reaches Supabase through its API, which reads and writes rows, calls the functions in\n-- `public` and does nothing else. The console writes straight into Postgres, where anyone can also\n-- change a setting, and two settings matter here: who you are, and `app.handover`, the one that lets\n-- a car change owner. So the limit the API puts has to be put by hand.\n--\n-- None of this touches the tables or the rules.\n\nrevoke execute on function pg_catalog.set_config(text, text, boolean) from public;\nrevoke update on pg_catalog.pg_settings from public;\nrevoke create, temporary on database postgres from public;\n"}}],["$Lf","$L10"],"$L11"]}],"p":"$@12","v":null,"s":"$6"}}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"./_next/static/chunks/02wpryt66bmbq.css","precedence":"next"}],["$","script","script-0",{"src":"./_next/static/chunks/12zzghlqdi8c5.js","async":true}]],["$","html",null,{"lang":"en","children":["$","body",null,{"children":["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]]}]}]}]]}],"p":"$@5","v":null,"s":"$6"},"c":"$Q7"},"h":{"r":["$","$1","h",{"children":[null,["$","$L14",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#f3f0da"}]]}],["$","$L16",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$17",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Three people ask one database about the same car."}],["$","meta","1",{"name":"description","content":"Row-level security you can try to get past: be the owner, the guest or a stranger, on a Postgres that runs in the page."}],["$","link","2",{"rel":"icon","href":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%23143d37%22%20d%3D%22M0%200h24v24H0z%22%2F%3E%3Cpath%20fill%3D%22%23f7c548%22%20d%3D%22M0%200h7v13H0z%22%2F%3E%3Cpath%20fill%3D%22%23ef9068%22%20d%3D%22M7%200h10v13H7z%22%2F%3E%3Cpath%20fill%3D%22%23bccac8%22%20d%3D%22M17%200h7v13h-7z%22%2F%3E%3C%2Fsvg%3E"}],["$","$L18","3",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@19","v":null,"s":"$6"}},"u":"$@1a","b":"22JljktvP9UXcfRfpFmU7"}
+1b:I[97367,["$2"],"OutletBoundary"]
+f:["$","script","script-0",{"src":"./_next/static/chunks/2a6c83da2hlyt.js","async":true}]
+10:["$","script","script-1",{"src":"./_next/static/chunks/08tpmx4s1pmjv.js","async":true}]
+11:["$","$L1b",null,{"children":["$","$17",null,{"name":"Next.MetadataOutlet","children":"$@1c"}]}]
+6:300
+1c:null
+1a:true
+6:C
+5:"$undefined"
+19:"$undefined"
+12:"$undefined"
