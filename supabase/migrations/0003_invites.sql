@@ -107,8 +107,10 @@ create trigger vehicle_members_withdraw_links
 	after delete on public.vehicle_members
 	for each row execute function public.withdraw_links();
 
--- What to call someone. Never the whole email address: a link that reaches the wrong person would
--- hand over a way to contact everyone in the car.
+-- What to call someone. Nothing from the email address: a link that reaches the wrong person would
+-- hand over a way to contact everyone in the car, and the part before the @ is often enough.
+-- Without a name it is a word and the start of their id, which the others in the car already have:
+-- two people without one still tell apart, and leaving changes nobody's.
 create function public.display_name(person auth.users)
 returns text
 language sql
@@ -121,7 +123,7 @@ as $$
 		else coalesce(
 			nullif(trim(person.raw_user_meta_data ->> 'name'), ''),
 			nullif(trim(person.raw_user_meta_data ->> 'full_name'), ''),
-			split_part(coalesce(person.email, ''), '@', 1)
+			'Driver ' || upper(left(person.id::text, 4))
 		)
 	end;
 $$;
