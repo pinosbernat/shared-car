@@ -136,8 +136,8 @@ create trigger fillups_keep_author before insert or update on public.fillups
 
 -- Nor does the car of a fill-up, nor its id. Moving it to another car is one more way of deleting it
 -- from this one, and so is giving it another id: the row is gone and no phone gets the mark that says
--- so. The app does neither. Cars and stations need no check for the id, because their policies already
--- look the new one up.
+-- so. The app does neither. Cars and other people's stations need no check for the id, because their
+-- policies look the new one up. One of your own keeps it by the foreign key, while a fill-up uses it.
 create function public.keep_in_place()
 returns trigger
 language plpgsql
