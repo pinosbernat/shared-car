@@ -97,6 +97,35 @@ test('Cleo gets in with a link, and out when Ana removes her', async ({ page }) 
 	await expect(screen.panel('ana')).not.toContainText('A link');
 });
 
+test('opening your own link twice is not an error, and once you are out it is a spent one', async ({
+	page,
+}) => {
+	const screen = await new Screen(page).open();
+	await screen.be('ana');
+	await screen.button('Make a link').click();
+	await expect(screen.panel('ana')).toContainText('A link, good until');
+
+	await screen.be('cleo');
+	await screen.button('Open the link').click();
+	await expect(screen.log('cleo')).toHaveCount(5);
+	// Something refused in between, so that the next answer cannot be taken for this one.
+	await screen.button('Delete the car').click();
+	await expect(screen.word).toHaveText('Refused');
+	await screen.button('Open the link').click();
+	await expect(screen.word).toHaveText('Done');
+	await expect(screen.said).toHaveText('SELECT 1');
+	await expect(screen.panel('ana')).toContainText('In the car: Ana, Ben, Cleo.');
+
+	await screen.be('ana');
+	await screen.button('Remove Cleo').click();
+	await expect(screen.log('cleo')).toHaveCount(0);
+	await screen.be('cleo');
+	await screen.button('Open the link').click();
+	await expect(screen.word).toHaveText('Refused');
+	await expect(screen.said).toContainText('invite_used');
+	await expect(screen.log('cleo')).toHaveCount(0);
+});
+
 test('whatever somebody writes gets an answer', async ({ page }) => {
 	const screen = await new Screen(page).open();
 

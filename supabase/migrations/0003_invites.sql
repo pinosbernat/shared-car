@@ -52,17 +52,19 @@ begin
 	-- Locked until this ends: two people opening the same link at once would both find it unused.
 	select * into invite from public.vehicle_invites where id = token for update;
 
-	if not found then                   raise exception 'invite_invalid'; end if;
-	if invite."usedAt" is not null then raise exception 'invite_used';    end if;
-	if invite."expiresAt" < now_ms then raise exception 'invite_expired'; end if;
+	if not found then raise exception 'invite_invalid'; end if;
 
-	-- Already in: not an error, and it does not spend the link either.
+	-- Already in: not an error, and it does not spend the link either. This goes before looking at
+	-- whether it is spent, because whoever opens their own link twice has spent it themselves.
 	if exists (
 		select 1 from public.vehicle_members
 		where "vehicleId" = invite."vehicleId" and "userId" = (select auth.uid())
 	) then
 		return invite."vehicleId";
 	end if;
+
+	if invite."usedAt" is not null then raise exception 'invite_used';    end if;
+	if invite."expiresAt" < now_ms then raise exception 'invite_expired'; end if;
 
 	-- The same for two links and one seat. This lock lets everyone go on logging fill-ups. And a car
 	-- its owner has deleted takes nobody in, however good the link still is.
