@@ -11,14 +11,14 @@ e:I[97367,["$2"],"$d"]
 10:I[68027,["$2"],"default",1]
 :HL["./_next/static/chunks/02wpryt66bmbq.css","style"]
 :HC["/",""]
-5:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":["$L6",[["$","script","script-0",{"src":"./_next/static/chunks/2a6c83da2hlyt.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"./_next/static/chunks/08tpmx4s1pmjv.js","async":true,"nonce":"$undefined"}]],["$","$L7",null,{"children":["$","$8",null,{"name":"Next.MetadataOutlet","children":"$@9"}]}]]}],"p":false,"v":null}}]]
-0:{"P":null,"c":["",""],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"./_next/static/chunks/02wpryt66bmbq.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"./_next/static/chunks/12zzghlqdi8c5.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"en","children":["$","body",null,{"children":["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}]]}],"p":false,"v":null},"c":"$Q5"},"h":{"r":["$","$1","h",{"children":[null,["$","$Lb",null,{"children":"$Lc"}],["$","$Le",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$8",null,{"name":"Next.Metadata","children":"$Lf"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":false,"v":null}},"m":"$undefined","G":["$10",[["$","link","0",{"rel":"stylesheet","href":"./_next/static/chunks/02wpryt66bmbq.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"XoEE5fqLyCW-vhITJUneq"}
+5:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":["$L6",[["$","script","script-0",{"src":"./_next/static/chunks/2a6c83da2hlyt.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"./_next/static/chunks/055o26i_y7t_w.js","async":true,"nonce":"$undefined"}]],["$","$L7",null,{"children":["$","$8",null,{"name":"Next.MetadataOutlet","children":"$@9"}]}]]}],"p":false,"v":null}}]]
+0:{"P":null,"c":["",""],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"./_next/static/chunks/02wpryt66bmbq.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"./_next/static/chunks/12zzghlqdi8c5.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"en","children":["$","body",null,{"children":["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}]]}],"p":false,"v":null},"c":"$Q5"},"h":{"r":["$","$1","h",{"children":[null,["$","$Lb",null,{"children":"$Lc"}],["$","$Le",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$8",null,{"name":"Next.Metadata","children":"$Lf"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":false,"v":null}},"m":"$undefined","G":["$10",[["$","link","0",{"rel":"stylesheet","href":"./_next/static/chunks/02wpryt66bmbq.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"V60yw48l7jTOHLrqVJorU"}
 c:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#f3f0da"}]]
 11:I[27201,["$2"],"IconMark"]
 9:null
 f:[["$","title","0",{"children":"Three people ask one database about the same car."}],["$","meta","1",{"name":"description","content":"Row-level security you can try to get past: be the owner, the guest or a stranger, on a Postgres that runs in the page."}],["$","link","2",{"rel":"icon","href":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%23143d37%22%20d%3D%22M0%200h24v24H0z%22%2F%3E%3Cpath%20fill%3D%22%23f7c548%22%20d%3D%22M0%200h7v13H0z%22%2F%3E%3Cpath%20fill%3D%22%23ef9068%22%20d%3D%22M7%200h10v13H7z%22%2F%3E%3Cpath%20fill%3D%22%23bccac8%22%20d%3D%22M17%200h7v13h-7z%22%2F%3E%3C%2Fsvg%3E"}],["$","$L11","3",{}]]
 12:"./_next/static/chunks/2a6c83da2hlyt.js"
-13:"./_next/static/chunks/08tpmx4s1pmjv.js"
+13:"./_next/static/chunks/055o26i_y7t_w.js"
 14:I[13409,["$2","$12","$13"],"Page"]
 15:T1092,-- The log: cars, fill-ups, the stations they were made at, and who is in each car.
 --
@@ -114,7 +114,7 @@ grant select, insert, update on public.vehicles, public.stations, public.fillups
 grant select, insert, delete on public.vehicle_invites to authenticated;
 -- People get in through accept_invite, never by writing here.
 grant select, delete on public.vehicle_members to authenticated;
-16:T3885,-- Who can do what in a shared car.
+16:T38eb,-- Who can do what in a shared car.
 --
 -- Anyone in the car corrects any fill-up. Only its author or the car's owner deletes it, and only
 -- the owner deletes the car.
@@ -252,8 +252,8 @@ create trigger fillups_keep_author before insert or update on public.fillups
 
 -- Nor does the car of a fill-up, nor its id. Moving it to another car is one more way of deleting it
 -- from this one, and so is giving it another id: the row is gone and no phone gets the mark that says
--- so. The app does neither. Cars and stations need no check for the id, because their policies already
--- look the new one up.
+-- so. The app does neither. Cars and other people's stations need no check for the id, because their
+-- policies look the new one up. One of your own keeps it by the foreign key, while a fill-up uses it.
 create function public.keep_in_place()
 returns trigger
 language plpgsql
@@ -456,9 +456,9 @@ create policy stations_update on public.stations
 
 create policy vehicle_members_select on public.vehicle_members
 	for select using ((select public.is_member("vehicleId")));
--- You can leave and the owner can remove you. The owner cannot leave: the car would be left with
--- nobody able to invite, remove or delete. It is a policy and not a `before delete` trigger so that
--- deleting the car still cascades here; cascades do not go through policies.
+-- You can leave and the owner can remove you. The owner cannot leave: the car would still be theirs,
+-- and they could not read its log, delete it or remove anybody. It is a policy and not a `before
+-- delete` trigger so that deleting the car still cascades here; cascades do not go through policies.
 create policy vehicle_members_delete on public.vehicle_members
 	for delete using (
 		role <> 'owner'
@@ -493,7 +493,7 @@ grant execute on function
 	public.is_station_of_my_cars(text),
 	public.can_use_station(text, text)
 to authenticated;
-17:T16e2,-- Getting into someone's car: a link that works once and lasts 24 hours.
+17:T174a,-- Getting into someone's car: a link that works once and lasts 24 hours.
 --
 -- A link can be forwarded by mistake. One use and one day are what keep that from being a stranger
 -- in the car for good.
@@ -547,17 +547,19 @@ begin
 	-- Locked until this ends: two people opening the same link at once would both find it unused.
 	select * into invite from public.vehicle_invites where id = token for update;
 
-	if not found then                   raise exception 'invite_invalid'; end if;
-	if invite."usedAt" is not null then raise exception 'invite_used';    end if;
-	if invite."expiresAt" < now_ms then raise exception 'invite_expired'; end if;
+	if not found then raise exception 'invite_invalid'; end if;
 
-	-- Already in: not an error, and it does not spend the link either.
+	-- Already in: not an error, and it does not spend the link either. This goes before looking at
+	-- whether it is spent, because whoever opens their own link twice has spent it themselves.
 	if exists (
 		select 1 from public.vehicle_members
 		where "vehicleId" = invite."vehicleId" and "userId" = (select auth.uid())
 	) then
 		return invite."vehicleId";
 	end if;
+
+	if invite."usedAt" is not null then raise exception 'invite_used';    end if;
+	if invite."expiresAt" < now_ms then raise exception 'invite_expired'; end if;
 
 	-- The same for two links and one seat. This lock lets everyone go on logging fill-ups. And a car
 	-- its owner has deleted takes nobody in, however good the link still is.

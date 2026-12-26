@@ -3,7 +3,7 @@
 3:I[39756,["$2"],"default"]
 4:I[37457,["$2"],"default"]
 8:"./_next/static/chunks/2a6c83da2hlyt.js"
-9:"./_next/static/chunks/08tpmx4s1pmjv.js"
+9:"./_next/static/chunks/055o26i_y7t_w.js"
 a:I[13409,["$2","$8","$9"],"Page"]
 13:"ViewportBoundary"
 14:I[97367,["$2"],"$13"]
@@ -107,7 +107,7 @@ grant select, insert, update on public.vehicles, public.stations, public.fillups
 grant select, insert, delete on public.vehicle_invites to authenticated;
 -- People get in through accept_invite, never by writing here.
 grant select, delete on public.vehicle_members to authenticated;
-c:T3885,-- Who can do what in a shared car.
+c:T38eb,-- Who can do what in a shared car.
 --
 -- Anyone in the car corrects any fill-up. Only its author or the car's owner deletes it, and only
 -- the owner deletes the car.
@@ -245,8 +245,8 @@ create trigger fillups_keep_author before insert or update on public.fillups
 
 -- Nor does the car of a fill-up, nor its id. Moving it to another car is one more way of deleting it
 -- from this one, and so is giving it another id: the row is gone and no phone gets the mark that says
--- so. The app does neither. Cars and stations need no check for the id, because their policies already
--- look the new one up.
+-- so. The app does neither. Cars and other people's stations need no check for the id, because their
+-- policies look the new one up. One of your own keeps it by the foreign key, while a fill-up uses it.
 create function public.keep_in_place()
 returns trigger
 language plpgsql
@@ -449,9 +449,9 @@ create policy stations_update on public.stations
 
 create policy vehicle_members_select on public.vehicle_members
 	for select using ((select public.is_member("vehicleId")));
--- You can leave and the owner can remove you. The owner cannot leave: the car would be left with
--- nobody able to invite, remove or delete. It is a policy and not a `before delete` trigger so that
--- deleting the car still cascades here; cascades do not go through policies.
+-- You can leave and the owner can remove you. The owner cannot leave: the car would still be theirs,
+-- and they could not read its log, delete it or remove anybody. It is a policy and not a `before
+-- delete` trigger so that deleting the car still cascades here; cascades do not go through policies.
 create policy vehicle_members_delete on public.vehicle_members
 	for delete using (
 		role <> 'owner'
@@ -486,7 +486,7 @@ grant execute on function
 	public.is_station_of_my_cars(text),
 	public.can_use_station(text, text)
 to authenticated;
-d:T16e2,-- Getting into someone's car: a link that works once and lasts 24 hours.
+d:T174a,-- Getting into someone's car: a link that works once and lasts 24 hours.
 --
 -- A link can be forwarded by mistake. One use and one day are what keep that from being a stranger
 -- in the car for good.
@@ -540,17 +540,19 @@ begin
 	-- Locked until this ends: two people opening the same link at once would both find it unused.
 	select * into invite from public.vehicle_invites where id = token for update;
 
-	if not found then                   raise exception 'invite_invalid'; end if;
-	if invite."usedAt" is not null then raise exception 'invite_used';    end if;
-	if invite."expiresAt" < now_ms then raise exception 'invite_expired'; end if;
+	if not found then raise exception 'invite_invalid'; end if;
 
-	-- Already in: not an error, and it does not spend the link either.
+	-- Already in: not an error, and it does not spend the link either. This goes before looking at
+	-- whether it is spent, because whoever opens their own link twice has spent it themselves.
 	if exists (
 		select 1 from public.vehicle_members
 		where "vehicleId" = invite."vehicleId" and "userId" = (select auth.uid())
 	) then
 		return invite."vehicleId";
 	end if;
+
+	if invite."usedAt" is not null then raise exception 'invite_used';    end if;
+	if invite."expiresAt" < now_ms then raise exception 'invite_expired'; end if;
 
 	-- The same for two links and one seat. This lock lets everyone go on logging fill-ups. And a car
 	-- its owner has deleted takes nobody in, however good the link still is.
@@ -718,10 +720,10 @@ $$;
 revoke all on function public.hand_over_cars(uuid) from public, anon, authenticated;
 grant execute on function public.hand_over_cars(uuid) to service_role;
 7:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","$La",null,{"sources":{"stub":"-- The part of Supabase the migrations lean on, for running them on a plain Postgres.\n-- In CI the same tests also run on a real Supabase database, without this file.\n\ncreate role anon nologin;\ncreate role authenticated nologin;\ncreate role service_role nologin bypassrls;\n\ncreate schema auth;\ngrant usage on schema auth to anon, authenticated, service_role;\n\ncreate table auth.users (\n\tid                 uuid primary key,\n\temail              text,\n\traw_user_meta_data jsonb\n);\n\ncreate function auth.uid() returns uuid\nlanguage sql stable\nas $$\n\tselect (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')::uuid;\n$$;\n\n-- The defaults that leave every new function open to anyone holding the public key.\ngrant usage on schema public to anon, authenticated, service_role;\nalter default privileges in schema public\n\tgrant all on tables to anon, authenticated, service_role;\nalter default privileges in schema public\n\tgrant execute on functions to anon, authenticated, service_role;\n","migrations":[{"name":"0001_tables.sql","text":"$b"},{"name":"0002_access.sql","text":"$c"},{"name":"0003_invites.sql","text":"$d"},{"name":"0004_closing_an_account.sql","text":"$e"}],"console":"-- A phone reaches Supabase through its API, which reads and writes rows, calls the functions in\n-- `public` and does nothing else. The console writes straight into Postgres, where anyone can also\n-- change a setting, and two settings matter here: who you are, and `app.handover`, the one that lets\n-- a car change owner. So the limit the API puts has to be put by hand.\n--\n-- None of this touches the tables or the rules.\n\nrevoke execute on function pg_catalog.set_config(text, text, boolean) from public;\nrevoke update on pg_catalog.pg_settings from public;\nrevoke create, temporary on database postgres from public;\n"}}],["$Lf","$L10"],"$L11"]}],"p":"$@12","v":null,"s":"$6"}}]]
-0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"./_next/static/chunks/02wpryt66bmbq.css","precedence":"next"}],["$","script","script-0",{"src":"./_next/static/chunks/12zzghlqdi8c5.js","async":true}]],["$","html",null,{"lang":"en","children":["$","body",null,{"children":["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]]}]}]}]]}],"p":"$@5","v":null,"s":"$6"},"c":"$Q7"},"h":{"r":["$","$1","h",{"children":[null,["$","$L14",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#f3f0da"}]]}],["$","$L16",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$17",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Three people ask one database about the same car."}],["$","meta","1",{"name":"description","content":"Row-level security you can try to get past: be the owner, the guest or a stranger, on a Postgres that runs in the page."}],["$","link","2",{"rel":"icon","href":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%23143d37%22%20d%3D%22M0%200h24v24H0z%22%2F%3E%3Cpath%20fill%3D%22%23f7c548%22%20d%3D%22M0%200h7v13H0z%22%2F%3E%3Cpath%20fill%3D%22%23ef9068%22%20d%3D%22M7%200h10v13H7z%22%2F%3E%3Cpath%20fill%3D%22%23bccac8%22%20d%3D%22M17%200h7v13h-7z%22%2F%3E%3C%2Fsvg%3E"}],["$","$L18","3",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@19","v":null,"s":"$6"}},"u":"$@1a","b":"XoEE5fqLyCW-vhITJUneq"}
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"./_next/static/chunks/02wpryt66bmbq.css","precedence":"next"}],["$","script","script-0",{"src":"./_next/static/chunks/12zzghlqdi8c5.js","async":true}]],["$","html",null,{"lang":"en","children":["$","body",null,{"children":["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]]}]}]}]]}],"p":"$@5","v":null,"s":"$6"},"c":"$Q7"},"h":{"r":["$","$1","h",{"children":[null,["$","$L14",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#f3f0da"}]]}],["$","$L16",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$17",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Three people ask one database about the same car."}],["$","meta","1",{"name":"description","content":"Row-level security you can try to get past: be the owner, the guest or a stranger, on a Postgres that runs in the page."}],["$","link","2",{"rel":"icon","href":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%23143d37%22%20d%3D%22M0%200h24v24H0z%22%2F%3E%3Cpath%20fill%3D%22%23f7c548%22%20d%3D%22M0%200h7v13H0z%22%2F%3E%3Cpath%20fill%3D%22%23ef9068%22%20d%3D%22M7%200h10v13H7z%22%2F%3E%3Cpath%20fill%3D%22%23bccac8%22%20d%3D%22M17%200h7v13h-7z%22%2F%3E%3C%2Fsvg%3E"}],["$","$L18","3",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@19","v":null,"s":"$6"}},"u":"$@1a","b":"V60yw48l7jTOHLrqVJorU"}
 1b:I[97367,["$2"],"OutletBoundary"]
 f:["$","script","script-0",{"src":"./_next/static/chunks/2a6c83da2hlyt.js","async":true}]
-10:["$","script","script-1",{"src":"./_next/static/chunks/08tpmx4s1pmjv.js","async":true}]
+10:["$","script","script-1",{"src":"./_next/static/chunks/055o26i_y7t_w.js","async":true}]
 11:["$","$L1b",null,{"children":["$","$17",null,{"name":"Next.MetadataOutlet","children":"$@1c"}]}]
 6:300
 1c:null
