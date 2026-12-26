@@ -179,7 +179,11 @@ const expected: Record<AttemptId, Expected> = {
 		word: 'Nothing there',
 		said: 'DELETE 0',
 		rules: [['vehicle_members_delete', "role <> 'owner'"]],
-		without: (screen) => expect(screen.panel('ben')).toContainText('In the car: Ben.'),
+		without: async (screen) => {
+			await expect(screen.panel('ben')).toContainText('In the car: Ben.');
+			// It is still hers, and she cannot read it.
+			await expect(screen.panel('ana')).toContainText('The car is there and its log is empty.');
+		},
 	},
 };
 

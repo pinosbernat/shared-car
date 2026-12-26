@@ -257,7 +257,7 @@ export const texts = {
 		},
 		leave: {
 			title: 'leave her own car',
-			why: 'There would be nobody left who can invite, remove or delete. To go, she deletes the car or closes the account.',
+			why: 'She’d be locked out of a car that’s still hers: she couldn’t read its log or delete it. To go, she deletes the car or closes the account.',
 		},
 	} satisfies Record<string, AttemptTexts>,
 

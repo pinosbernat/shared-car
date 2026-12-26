@@ -340,9 +340,9 @@ create policy stations_update on public.stations
 
 create policy vehicle_members_select on public.vehicle_members
 	for select using ((select public.is_member("vehicleId")));
--- You can leave and the owner can remove you. The owner cannot leave: the car would be left with
--- nobody able to invite, remove or delete. It is a policy and not a `before delete` trigger so that
--- deleting the car still cascades here; cascades do not go through policies.
+-- You can leave and the owner can remove you. The owner cannot leave: the car would still be theirs,
+-- and they could not read its log, delete it or remove anybody. It is a policy and not a `before
+-- delete` trigger so that deleting the car still cascades here; cascades do not go through policies.
 create policy vehicle_members_delete on public.vehicle_members
 	for delete using (
 		role <> 'owner'
