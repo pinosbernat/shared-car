@@ -2,7 +2,7 @@
 
 **Try it:** https://pinosbernat.github.io/shared-car/
 
-Three people share one car in a fuel log app. Ana owns it, Ben shares it, and Cleo has nothing to do with it. The database decides what each of them can see and change.
+Three people and one car in a fuel log app. Ana owns it, Ben shares it, and Cleo has nothing to do with it. The database decides what each of them can see and change.
 
 On this page you can be any of the three and try to get past those rules: move the log to another car, delete someone else's fill-up, come back with an old invite link, or write your own SQL. You see what Postgres answers and the line of the rule that stopped you. Then you can take that rule out, send the same thing again, and see what it was there for.
 
